@@ -43,36 +43,48 @@ while True:
     print("MAC Address",s.recv(1024).decode())
 ```
 ## OUPUT - ARP
-<img width="1067" height="237" alt="image" src="https://github.com/user-attachments/assets/02c1a537-1cca-4b2b-9032-db1f51a84135" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/d06419f0-f5b4-4500-b2c3-25b5a64749e5" />
+
+
 
 ## PROGRAM - RARP
 ### client.py
-```python
-import socket 
-s=socket.socket() 
-s.bind(('localhost',9000)) 
-s.listen(5) 
-c,addr=s.accept() 
-address={"6A:08:AA:C2":"192.168.1.100","8A:BC:E3:FA":"192.168.1.99"}; 
-while True: 
-    ip=c.recv(1024).decode() 
-    try: 
-        c.send(address[ip].encode()) 
-    except KeyError: 
-        c.send("Not Found".encode()) 
+```
+import socket
+
+s = socket.socket()
+s.connect(('localhost', 8000))
+
+while True:
+    mac = input("Enter Physical Address (MAC): ")
+    s.send(mac.encode())
+    print("IP Address:", s.recv(1024).decode())
 ```
 ### server.py
-```python
-import socket 
-s=socket.socket() 
-s.connect(('localhost',9000)) 
-while True: 
-    ip=input("Enter MAC Address : ") 
-    s.send(ip.encode()) 
-    print("Logical Address", s.recv(1024).decode())
+```
+import socket
+
+s = socket.socket()
+s.bind(('localhost', 8000))
+s.listen(5)
+print("RARP Server is listening on port 8000...")
+c, addr = s.accept()
+
+address = {
+    "6A:08:AA:C2": "165.165.80.80",
+    "8A:BC:E3:FA": "165.165.79.1"
+}
+
+while True:
+    mac = c.recv(1024).decode()
+    print(f"Received MAC: {mac}")
+    ip = address.get(mac, "Not Found")
+    c.send(ip.encode())
+
 ```
 ## OUPUT -RARP
-<img width="1083" height="254" alt="image" src="https://github.com/user-attachments/assets/7f814727-df4c-4889-9cbb-a65c98bd207b" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c16dcbff-69b4-44f9-a70f-0a621f56807b" />
+
 
 ## RESULT
 Thus, the python program for simulating ARP protocols using TCP was successfully 
